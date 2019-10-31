@@ -17,6 +17,8 @@ add_action("rootstrap/defaults", function($defaults){
 ```
 This will automatically register the defaults with Customize Register. 
 
+## Function
+
 To implement the default value when defining styles, a custom version of the "get_theme_mod" function is available. The function works in a similar manner to the original, but contains additional hooks for handling the default value, and an additional parameter for controlling whether the default value should be output or not. 
 
 `get_theme_mod( $id, $fallback, $render ) {}`
@@ -38,3 +40,12 @@ Example usage:
 
 ```
 The above will assign "$my_value" to the theme mod for 'my-customizer-setting', and if a default is defined, it will be output. 
+
+
+Our theme_mod function contains three filters:
+
+**Filter:** "rootstrap/mods/{$id}/value" - Override for the value to be output
+
+**Filter:** "rootstrap/mods/{$id}/default" - The default value to be used if setting not defined.
+
+**Filter:** "rootstrap/mods/{$id}/default/render" - Whether or not to render the value when it is the default. 
