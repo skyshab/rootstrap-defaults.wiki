@@ -1,53 +1,82 @@
-The Rootstrap Defaults module provides a few action hooks that can be used in your theme/plugin code to manage defaults. 
+The Rootstrap Defaults module allows you to define the default values used by the customizer controls. The values defined here can also be used when rendering styles/settings on the front end. 
 
+Normally, when setting a customizer control default, you would need to make sure this same value is specified somewhere in the project CSS. Having these values defined in the config file allows you to handle both aspects at once. 
 
-## Add defaults to Collection
+This works especially well when using child themes, which can provide an override for the defaults so that the customizer settings match the child theme. 
 
-This action makes the CustomizeDefaults Collection available for adding defaults. 
+## Defining the defaults
 
-**Hook:** "rootstrap/defaults" 
-
-For example:
+The defaults can be registered in the following manner:
 
 ```
-add_action("rootstrap/defaults", function($defaults){
-    $defaults->add( 'my-customize-setting', '#ffffff' );
-    $defaults->add( 'my-other-customize-setting', '#000000' );    
+add_action( 'rootstrap/defaults', function($defaults) {
+
+    $defaults->add( 'my-customizer-color-setting', "#eaeaea" );
+    $defaults->add( 'my-customizer-font-size-setting', "18px" );
+    
+    // to remove later
+    $defaults->remove( 'my-customizer-font-size-setting' );
+
 });
 ```
-This will automatically register the defaults with Customize Register. 
+The default values set here will be used for the initial value of the corresponding customizer controls. Any controls with a "reset" button would be reset to this value. 
 
-## Function
+## Using the defaults for styles
 
-To implement the default value when defining styles, a custom version of the "get_theme_mod" function is available. The function works in a similar manner to the original, but contains additional hooks for handling the default value, and an additional parameter for controlling whether the default value should be output or not. 
+In addition to being used for the default customizer control values, the defaults can also be used when outputting styles. Rootstrap Defaults includes a custom implementation of the `get_theme_mod` function, which includes several additional filters that work with the defaults we've registered. 
 
-`get_theme_mod( $id, $fallback, $render ) {}`
+Our custom version of get_theme_mod contains three filters. 
 
-$id - The setting id.
+The first can be used to override the value, no matter what the stored value or fallback is.  
 
-$fallback - If no value set, use this. This allows you to add in a fallback directly where using the function. 
+The filter for this, replacing {$id} with the customizer setting id:
+ 
+`"rootstrap/mods/{$id}/value"`
 
-$render - If there is a default value set, should it be rendered? 
 
-To further clarify the purpose of the $render value: You may set a default to be used in the Customizer. The user sees the "reset" button in the control, and clicking it sets the customizer value to the defined default. Do we want to render this value in the inline styles or not? This depends on whether the default value is set within the stylesheet. 
+The next filter can be used to override the fallback value for when there is not a value saved for the customizer setting. This filter is used to add our registered defaults as fallbacks for the settings when the values are being rendered. 
 
-As a child theme creator, this would allow you to sync the default values in the customizer with the child theme's stylesheet. No need to render the defaults inline if they are already in the stylesheet. 
+The filter for this, replacing {$id} with the customizer setting id:
 
-Example usage:
+`"rootstrap/mods/{$id}/default"`
+
+The final filter is for a boolean that determines whether the value should be rendered if it matches the registered default. This is useful when your default styles are included in your main CSS file, and there's no need to render them since they are already defined. On the flip side, if you change the default from a child theme, you can opt to render the default styles anyway. This allows the child theme to redefine the defaults without having to add the modified default CSS in its stylesheet. By default, our function will not render the value if it is set as the default. 
+
+The filter for this, replacing {$id} with the customizer setting id: 
+
+`"rootstrap/mods/{$id}/render"`
+
+## Using the function
+
+To use the custom get_theme_mod function, you can either import it at the top of your file like so:
 
 ```
- use function Rootstrap\Defaults\get_theme_mod as mod;
+use function Rootstrap\Defaults\get_theme_mod;
+```
 
- $my_value = mod('my-customizer-setting', null, true);
+Or just add the namespace when calling the function:
 
 ```
-The above will assign "$my_value" to the theme mod for 'my-customizer-setting', and if a default is defined, it will be output. 
+$value = \Rootstrap\Defaults\get_theme_mod('my-setting-id');
+```
 
+Our custom function is called much like the original, but with an additional parameter.  
 
-Our theme_mod function contains three filters:
+The first parameter is the customizer setting id. 
 
-**Filter:** "rootstrap/mods/{$id}/value" - Override for the value to be output
+The second parameter is the fallback to use if no value is saved for the setting. If a default is being set elsewhere using the available hook, you can pass in null for this parameter if necessary. 
 
-**Filter:** "rootstrap/mods/{$id}/default" - The default value to be used if setting not defined.
+The third and final parameter is the "render when default" flag. This is a boolean value that determines whether the value should be output if it matches the registered default for the setting. 
 
-**Filter:** "rootstrap/mods/{$id}/default/render" - Whether or not to render the value when it is the default. 
+So, this example would render the value even when matching the registered default. 
+
+```
+$value = get_theme_mod( 'my-setting-id', null, true );
+```
+
+The "render when default" flag is false by default. However, if you pass in a fallback directly in the function, it will assume you want to render the value. The 'render' filter is applied after this, so this can still be altered before actually rendering. This makes the function behave more like the original, and not require an additional parameter in these cases. 
+
+```
+$value = get_theme_mod( 'my-setting-id', 'my fallback value' );
+```
+
