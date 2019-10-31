@@ -1,1 +1,1 @@
-Welcome to the rootstrap-defaults wiki!
+Rootstrap is a collection of modules for use in a project using the Hybrid Core library. Rootstrap Defaults is a module for managing default values for theme mods and style output.
