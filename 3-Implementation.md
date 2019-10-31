@@ -23,8 +23,10 @@ To implement the default value when defining styles, a custom version of the "ge
 
 `get_theme_mod( $id, $fallback, $render ) {}`
 
-$id - The setting id. 
+$id - The setting id.
+
 $fallback - If no value set, use this. This allows you to add in a fallback directly where using the function. 
+
 $render - If there is a default value set, should it be rendered? 
 
 To further clarify the purpose of the $render value: You may set a default to be used in the Customizer. The user sees the "reset" button in the control, and clicking it sets the customizer value to the defined default. Do we want to render this value in the inline styles or not? This depends on whether the default value is set within the stylesheet. 
