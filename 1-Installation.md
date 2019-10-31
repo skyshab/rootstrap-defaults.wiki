@@ -1,6 +1,3 @@
-Rootstrap is a collection of modules for use in a project using the Hybrid Core library. Rootstrap Defaults is a module for managing default values for theme mods and style output.
-
-## Installation
 
 Rootstrap Defaults can be installed via Composer. This is the preferred method, as it also handles class autoloading. If you install with git clone or manual download, you will need to provide your own autoloading class using the PSR-4 specification or compatible. 
 
